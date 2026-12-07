@@ -9,9 +9,19 @@ const { content } = useSiteContent();
         <p class="subheader">{{ content.home.servicesDescription }}</p>
       </div>
       <div class="service-grid">
-        <div
+        <component
+          :is="item.url ? 'a' : 'div'"
           v-for="(item, index) in content.home.services"
           :key="index"
+          :href="item.url || undefined"
+          :target="
+            item.url && /^https?:\/\//i.test(item.url) ? '_blank' : undefined
+          "
+          :rel="
+            item.url && /^https?:\/\//i.test(item.url)
+              ? 'noopener noreferrer'
+              : undefined
+          "
           class="grid-item"
         >
           <div class="item-content">
@@ -19,7 +29,7 @@ const { content } = useSiteContent();
             <h3>{{ item.title }}</h3>
             <p>{{ item.description }}</p>
           </div>
-        </div>
+        </component>
       </div>
     </div>
   </section>
@@ -53,6 +63,9 @@ section {
       gap: 1.5rem;
       margin-top: 2rem;
       .grid-item {
+        display: block;
+        text-decoration: none;
+        color: inherit;
         width: 100%;
         background-color: #fff;
         padding: 1rem 0px;
