@@ -3,13 +3,22 @@
 // To add a guide, add an entry here (href must be https).
 export const resources = [
   {
-    id: "privacy-report",
+    id: "beyond-non-kyc",
     tag: "Privacy PDF",
-    title: "The Crypto Privacy Report",
+    title: "Beyond Non-KYC",
     description:
       "An 11-page guide to moving crypto without unwanted attention: how to protect your identity and funds, and avoid frozen accounts.",
-    cta: "Get the free report",
+    cta: "Get the free guide",
     href: "https://trade.assetar.co/privacy",
+  },
+  {
+    id: "scam-checklist",
+    tag: "Checklist PDF",
+    title: "Checklist to Avoid Getting Scammed",
+    description:
+      "A free 10-step checklist to help you spot crypto scams and keep your money safe.",
+    cta: "Get the free checklist",
+    href: "https://trade.assetar.co/checklist",
   },
   {
     id: "free-stuff-guide",
