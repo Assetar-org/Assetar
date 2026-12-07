@@ -62,3 +62,10 @@ docker compose -f compose.yaml -f compose.local.yaml up -d
 ## Dependency installation
 
 Run `npm install` at the repository root and `npm --prefix cms install` on a machine with npm registry access, then commit the resulting lockfiles. Network restrictions in the migration workspace prevented completing those installs. The Dockerfiles currently use `npm ci` when a lockfile exists and `npm install` otherwise; commit both lockfiles before relying on repeatable production builds. The CMS image compiles native SQLite dependencies in its Linux build stage, so local macOS `node_modules` must never be copied into it.
+
+## Affiliate referrals and Crypto Resources
+
+- `/affiliate-admin` creates affiliate codes; `/lead?ref=CODE` is the link each affiliate shares. Both talk to the Google Apps Script web app set in `nuxt.config.ts` (`appsScriptLeadUrl`), which writes the **Affiliates** and **Leads** sheets. The browser never calls Apps Script directly: `/api/affiliate` proxies it.
+- Set `AFFILIATE_ADMIN_PIN` in Coolify's environment variables. Until it is set, `/affiliate-admin` stays locked. If the Apps Script has a `WEBHOOK_SECRET` script property, set the same value as `APPS_SCRIPT_SECRET`.
+- `/resources` lists the free PDF guides from `shared/resources.mjs`. Each card opens the guide's own sign-up page, which keeps writing to that guide's own sheet.
+- `package.json` pins `vite` to 8.3.8 through `overrides`: Vite 8.4 pulls a second copy of rolldown that breaks `nuxt build` with `INVALID_EXTERNAL_ID ... unctx`.

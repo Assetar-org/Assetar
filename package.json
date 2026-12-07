@@ -23,5 +23,8 @@
   },
   "devDependencies": {
     "sass": "^1.93.2"
+  },
+  "overrides": {
+    "vite": "8.3.8"
   }
 }
