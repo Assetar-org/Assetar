@@ -65,3 +65,29 @@ test("every resource links to an https page", () => {
     assert.equal(new URL(r.href).protocol, "https:");
   }
 });
+
+test("dead wa.link links become direct WhatsApp links", async () => {
+  const { fixDeadWhatsAppLinks, replaceDeadWhatsAppLink, WHATSAPP_TRADE_URL, WHATSAPP_CONSULTATION_URL } =
+    await import("../shared/whatsapp.mjs");
+  assert.equal(replaceDeadWhatsAppLink("https://wa.link/assetartrade"), WHATSAPP_TRADE_URL);
+  assert.equal(replaceDeadWhatsAppLink("http://www.WA.link/AssetarConsultation/"), WHATSAPP_CONSULTATION_URL);
+  assert.equal(replaceDeadWhatsAppLink("https://wa.link/other"), "https://wa.link/other");
+  assert.equal(replaceDeadWhatsAppLink("/about"), "/about");
+  const input = { site: { tradeLink: { label: "Go", href: "https://wa.link/assetartrade" } }, list: [{ href: "https://wa.link/assetarconsultation" }] };
+  const out = fixDeadWhatsAppLinks(input);
+  assert.equal(out.site.tradeLink.href, WHATSAPP_TRADE_URL);
+  assert.equal(out.list[0].href, WHATSAPP_CONSULTATION_URL);
+  assert.equal(input.site.tradeLink.href, "https://wa.link/assetartrade");
+  assert.equal(new URL(WHATSAPP_TRADE_URL).searchParams.get("text"), "Hi Assetar. I just came from your site and I want to trade.");
+  const snapshot = (await import("../shared/content.json", { with: { type: "json" } })).default;
+  assert.ok(!JSON.stringify(snapshot).includes("wa.link"));
+});
+
+test("the old Gmail contact becomes Support@assetar.co", async () => {
+  const { fixContent } = await import("../shared/content-fixes.mjs");
+  const out = fixContent({
+    site: { contacts: [{ label: "assetar.co@gmail.com", href: "mailto:assetar.co@gmail.com" }, { label: "+234", href: "tel:+234" }] },
+  });
+  assert.deepEqual(out.site.contacts[0], { label: "Support@assetar.co", href: "mailto:Support@assetar.co" });
+  assert.deepEqual(out.site.contacts[1], { label: "+234", href: "tel:+234" });
+});
