@@ -2,6 +2,13 @@
 const { content } = useSiteContent();
 const isActive = ref(false);
 const route = useRoute();
+// "Crypto Resources" is always in the menu, even before it is added in the CMS.
+const navigation = computed(() => {
+  const items = content.value.site.navigation || [];
+  return items.some((item) => item?.href === "/resources")
+    ? items
+    : [{ label: "Crypto Resources", href: "/resources", newTab: false }, ...items];
+});
 watch(
   () => route.fullPath,
   () => {
@@ -24,7 +31,7 @@ watch(
       >
       <div class="nav-list">
         <ContentLink
-          v-for="(item, index) in content.site.navigation"
+          v-for="(item, index) in navigation"
           :key="index"
           :link="item"
         />
@@ -48,7 +55,7 @@ watch(
     <div v-if="isActive" id="mobile-navigation" class="mobile-dropdown">
       <div class="mb-nav-list">
         <ContentLink
-          v-for="(item, index) in content.site.navigation"
+          v-for="(item, index) in navigation"
           :key="index"
           :link="item"
           @click="isActive = false"

@@ -11,8 +11,9 @@ if (error.value)
   });
 const content = useState("site-content", () => data.value);
 useHead(() => buildMarketingHead(content.value.site.marketing));
+const route = useRoute();
 </script>
 <template>
   <NuxtPage />
-  <WhatsAppButton />
+  <WhatsAppButton v-if="!route.meta.hideWhatsApp" />
 </template>
