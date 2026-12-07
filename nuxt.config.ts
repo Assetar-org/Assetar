@@ -19,7 +19,18 @@ export default defineNuxtConfig({
     appsScriptSecret: "",
     // /affiliate-admin stays locked until this is set (NUXT_AFFILIATE_ADMIN_PIN).
     affiliateAdminPin: "",
-    public: { siteUrl: "", strapiMediaUrl: "", whatsappPhone: "2348062404114" },
+    public: {
+      siteUrl: "",
+      strapiMediaUrl: "",
+      whatsappPhone: "2348062404114",
+      // Tracking from the old site; Google Ads, the current Snapchat pixel and Mailchimp stay in the CMS.
+      tracking: {
+        metaPixelId: "1575253296919880",
+        snapchatPixelIds: ["270c3727-c4a1-40eb-ab7c-a20848ca03cd"],
+        roazrId: "7094e2c9-2aea-4ef0-bb96-509dafc217fb",
+        roazrFunnel: "bcd49490-81d9-41ed-9d07-575e05e862c6",
+      },
+    },
   },
   app: {
     head: {

@@ -4,8 +4,12 @@ export default defineNuxtPlugin((nuxtApp) => {
   nuxtApp.hook("app:mounted", () => {
     router.afterEach((to, from, failure) => {
       if (failure || to.path === from.path) return;
+      if (window.fbq) window.fbq("track", "PageView");
       const marketing = useState("site-content").value?.site?.marketing;
-      if (!marketing?.enabled) return;
+      if (!marketing?.enabled) {
+        if (window.snaptr) window.snaptr("track", "PAGE_VIEW");
+        return;
+      }
       if (marketing.googleTagId && window.gtag)
         window.gtag("event", "page_view", {
           page_path: to.fullPath,

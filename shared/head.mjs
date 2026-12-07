@@ -123,7 +123,24 @@ export function buildPageHead(site, page, path, siteUrl = "") {
     ],
   };
 }
-export function buildMarketingHead(marketing = {}) {
+const validSnapIds = (ids) =>
+  [...new Set(ids.filter((id) => /^[0-9a-f-]{36}$/i.test(String(id || ""))))];
+
+// Every Snapchat pixel is initialised before one PAGE_VIEW, so no pixel counts a view twice.
+function snapchatScripts(ids) {
+  return [
+    {
+      key: "snapchat-init",
+      tagPriority: 0,
+      innerHTML: `window.snaptr=window.snaptr||function(){window.snaptr.handleRequest?window.snaptr.handleRequest.apply(window.snaptr,arguments):window.snaptr.queue.push(arguments)};window.snaptr.queue=window.snaptr.queue||[];${ids
+        .map((id) => `window.snaptr('init',${JSON.stringify(id)},{});`)
+        .join("")}window.snaptr('track','PAGE_VIEW');`,
+    },
+    { key: "snapchat-pixel", src: "https://sc-static.net/scevent.min.js", async: true },
+  ];
+}
+
+export function buildMarketingHead(marketing = {}, extraSnapchatPixelIds = []) {
   if (!marketing.enabled) return { script: [] };
   const script = [];
   if (/^(G|AW|GT)-[A-Z0-9]+$/.test(marketing.googleTagId || "")) {
@@ -139,20 +156,8 @@ export function buildMarketingHead(marketing = {}) {
       async: true,
     });
   }
-  if (/^[0-9a-f-]{36}$/i.test(marketing.snapchatPixelId || "")) {
-    script.push({
-      key: "snapchat-init",
-      tagPriority: 0,
-      innerHTML: `window.snaptr=window.snaptr||function(){window.snaptr.handleRequest?window.snaptr.handleRequest.apply(window.snaptr,arguments):window.snaptr.queue.push(arguments)};window.snaptr.queue=window.snaptr.queue||[];window.snaptr('init',${JSON.stringify(
-        marketing.snapchatPixelId
-      )},{});window.snaptr('track','PAGE_VIEW');`,
-    });
-    script.push({
-      key: "snapchat-pixel",
-      src: "https://sc-static.net/scevent.min.js",
-      async: true,
-    });
-  }
+  const snapIds = validSnapIds([marketing.snapchatPixelId, ...extraSnapchatPixelIds]);
+  if (validSnapIds([marketing.snapchatPixelId]).length) script.push(...snapchatScripts(snapIds));
   const mailchimp = safeUrl(marketing.mailchimpScriptUrl, { absolute: true });
   if (
     mailchimp &&
@@ -163,4 +168,43 @@ export function buildMarketingHead(marketing = {}) {
     script.push({ key: "mailchimp", src: mailchimp, async: true });
   }
   return { script };
+}
+
+// Tracking carried over from the old assetar.co (Meta Pixel, Roazr, the original Snapchat pixel).
+// IDs come from runtimeConfig.public.tracking; an empty ID turns that tag off.
+export function buildTrackingHead(tracking = {}, marketing = {}) {
+  const script = [];
+  const noscript = [];
+  const metaId = String(tracking.metaPixelId || "");
+  if (/^\d{6,20}$/.test(metaId)) {
+    script.push({
+      key: "meta-pixel",
+      tagPriority: 0,
+      innerHTML: `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',${JSON.stringify(metaId)});fbq('track','PageView');`,
+    });
+    noscript.push({
+      key: "meta-pixel-noscript",
+      innerHTML: `<img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=${metaId}&ev=PageView&noscript=1">`,
+    });
+  }
+  // Extra Snapchat pixels ride along with the CMS pixel when there is one (see buildMarketingHead).
+  const cmsSnap = marketing.enabled && validSnapIds([marketing.snapchatPixelId]).length;
+  const snapIds = validSnapIds(tracking.snapchatPixelIds || []);
+  if (snapIds.length && !cmsSnap) script.push(...snapchatScripts(snapIds));
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (uuid.test(tracking.roazrId || "") && uuid.test(tracking.roazrFunnel || "")) {
+    script.push({
+      key: "roazr-init",
+      tagPriority: 0,
+      innerHTML: `window.RoazrID=${JSON.stringify(tracking.roazrId)};window.RoazrFunnel=${JSON.stringify(tracking.roazrFunnel)};`,
+    });
+    for (const step of ["landing", "whatsapp"])
+      script.push({
+        key: `roazr-${step}`,
+        src: `https://app.roazr.com/scripts/${step}.js`,
+        async: true,
+        "data-roazr-step": step,
+      });
+  }
+  return { script, noscript };
 }
