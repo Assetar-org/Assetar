@@ -82,3 +82,12 @@ test("dead wa.link links become direct WhatsApp links", async () => {
   const snapshot = (await import("../shared/content.json", { with: { type: "json" } })).default;
   assert.ok(!JSON.stringify(snapshot).includes("wa.link"));
 });
+
+test("the old Gmail contact becomes Support@assetar.co", async () => {
+  const { fixContent } = await import("../shared/content-fixes.mjs");
+  const out = fixContent({
+    site: { contacts: [{ label: "assetar.co@gmail.com", href: "mailto:assetar.co@gmail.com" }, { label: "+234", href: "tel:+234" }] },
+  });
+  assert.deepEqual(out.site.contacts[0], { label: "Support@assetar.co", href: "mailto:Support@assetar.co" });
+  assert.deepEqual(out.site.contacts[1], { label: "+234", href: "tel:+234" });
+});
