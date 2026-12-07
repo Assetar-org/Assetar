@@ -13,7 +13,13 @@ export default defineNuxtConfig({
     strapiToken: "",
     // Local previews use the migrated snapshot; production requires published CMS content.
     contentSource: "cms",
-    public: { siteUrl: "", strapiMediaUrl: "" },
+    // Affiliate referrals (/lead, /affiliate-admin) log to this Google Apps Script web app.
+    appsScriptLeadUrl:
+      "https://script.google.com/macros/s/AKfycbyExYvfkXJAwQZFDgwBo14kxWy4fROVO_mlfwsCoFEniiFe2O-P7BhMVJaZ91-1_m0h/exec",
+    appsScriptSecret: "",
+    // /affiliate-admin stays locked until this is set (NUXT_AFFILIATE_ADMIN_PIN).
+    affiliateAdminPin: "",
+    public: { siteUrl: "", strapiMediaUrl: "", whatsappPhone: "2348062404114" },
   },
   app: {
     head: {
