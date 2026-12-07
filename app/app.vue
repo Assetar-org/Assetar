@@ -1,5 +1,5 @@
 <script setup>
-import { buildMarketingHead } from "#shared/head.mjs";
+import { buildMarketingHead, buildTrackingHead } from "#shared/head.mjs";
 const { data, error } = await useAsyncData("site-content", () =>
   $fetch("/api/content")
 );
@@ -10,7 +10,11 @@ if (error.value)
       "Content is temporarily unavailable. Please try again shortly.",
   });
 const content = useState("site-content", () => data.value);
-useHead(() => buildMarketingHead(content.value.site.marketing));
+const tracking = useRuntimeConfig().public.tracking;
+useHead(() =>
+  buildMarketingHead(content.value.site.marketing, tracking.snapchatPixelIds)
+);
+useHead(() => buildTrackingHead(tracking, content.value.site.marketing));
 const route = useRoute();
 </script>
 <template>
