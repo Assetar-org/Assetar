@@ -58,7 +58,7 @@ export function buildWhatsAppUrl({ phone, fallbackUrl, ...message }) {
     url.searchParams.set("text", buildWhatsAppMessage(message));
     return url.toString();
   }
-  return fallbackUrl || "https://wa.link/assetartrade";
+  return fallbackUrl || "https://wa.me/2348062404114";
 }
 
 export function buildReferralLink(origin, code) {

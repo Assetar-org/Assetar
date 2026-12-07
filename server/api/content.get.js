@@ -1,4 +1,5 @@
 import snapshot from "#shared/content.json";
+import { fixDeadWhatsAppLinks } from "#shared/whatsapp.mjs";
 import {
   singleTypes,
   contentQuery,
@@ -9,7 +10,7 @@ export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig(event);
   // No shared cache: publishing or unpublishing takes effect on the next page load.
   setHeader(event, "Cache-Control", "no-store");
-  if (config.contentSource === "snapshot") return snapshot;
+  if (config.contentSource === "snapshot") return fixDeadWhatsAppLinks(snapshot);
   if (
     !config.strapiUrl ||
     !config.strapiToken ||
@@ -42,7 +43,7 @@ export default defineEventHandler(async (event) => {
         return [key, publicMedia(response.data, config.public.strapiMediaUrl)];
       })
     );
-    return assertContent(Object.fromEntries(pairs));
+    return fixDeadWhatsAppLinks(assertContent(Object.fromEntries(pairs)));
   } catch (error) {
     // Never log API credentials or return internal CMS error details to the browser.
     console.error("[content] Unable to load required published CMS content", {
