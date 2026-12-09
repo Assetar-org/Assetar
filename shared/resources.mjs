@@ -3,13 +3,31 @@
 // To add a guide, add an entry here (href must be https).
 export const resources = [
   {
-    id: "beyond-non-kyc",
+    id: "privacy",
     tag: "Privacy PDF",
+    title: "Privacy Guide",
+    description:
+      "An 11-page guide to moving crypto without unwanted attention: how to protect your identity and funds, and avoid frozen accounts.",
+    cta: "Get the free guide",
+    href: "https://trading.assetar.co/privacy?platform=website&post=website-privacy-link&utm_source=website&utm_medium=referral&utm_campaign=privacy-pdf&utm_content=website-privacy-link",
+  },
+  {
+    id: "wallet-security",
+    tag: "Wallet Security PDF",
+    title: "Wallet Security Guide",
+    description:
+      "Get insights on the best decentralized crypto wallet",
+    href: "https://trading.assetar.co/wallet?platform=website&post=website-wallet-pdf&campaign=wallets-ebook",
+  },
+  
+  {
+    id: "beyond-non-kyc",
+    tag: "Beyond Non-KYC PDF",
     title: "Beyond Non-KYC",
     description:
       "An 11-page guide to moving crypto without unwanted attention: how to protect your identity and funds, and avoid frozen accounts.",
     cta: "Get the free guide",
-    href: "https://trade.assetar.co/privacy",
+    href: "https://trading.assetar.co/beyond-non-kyc?platform=website&post=website-beyond-non-kyc-001&campaign=beyond-non-kyc",
   },
   {
     id: "scam-checklist",
