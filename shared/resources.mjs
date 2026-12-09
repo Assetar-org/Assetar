@@ -17,6 +17,7 @@ export const resources = [
     title: "Wallet Security Guide",
     description:
       "Get insights on the best decentralized crypto wallet",
+      cta: "Get the free guide",
     href: "https://trading.assetar.co/wallet?platform=website&post=website-wallet-pdf&campaign=wallets-ebook",
   },
   
