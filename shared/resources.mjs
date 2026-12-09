@@ -7,7 +7,7 @@ export const resources = [
     tag: "Privacy PDF",
     title: "Privacy Guide",
     description:
-      "An 11-page guide to moving crypto without unwanted attention: how to protect your identity and funds, and avoid frozen accounts.",
+      "Privacy in crypto isn’t just about using tools, your habits also play a major role. This guide provides you with a few tips on how to ensure your privacy",
     cta: "Get the free guide",
     href: "https://trading.assetar.co/privacy?platform=website&post=website-privacy-link&utm_source=website&utm_medium=referral&utm_campaign=privacy-pdf&utm_content=website-privacy-link",
   },
