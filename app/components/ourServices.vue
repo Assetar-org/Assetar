@@ -1,5 +1,25 @@
 <script setup>
 const { content } = useSiteContent();
+
+const SERVICE_CTA_LABELS = {
+  "otc crypto trading": "Start a trade",
+  "frozen crypto account support": "Get recovery support",
+  "crypto privacy consultation": "Book a consultation",
+  "assetar's community challenge": "Join the challenge",
+  "crypto resources": "Explore free guides",
+};
+
+function getCtaLabel(item) {
+  if (item?.ctaLabel) return item.ctaLabel;
+  const key = String(item?.title || "")
+    .trim()
+    .toLowerCase();
+  return SERVICE_CTA_LABELS[key] || "Learn more";
+}
+
+function isExternalUrl(url) {
+  return /^https?:\/\//i.test(String(url || "").trim());
+}
 </script>
 <template>
   <section>
@@ -9,27 +29,27 @@ const { content } = useSiteContent();
         <p class="subheader">{{ content.home.servicesDescription }}</p>
       </div>
       <div class="service-grid">
-        <component
-          :is="item.url ? 'a' : 'div'"
+        <div
           v-for="(item, index) in content.home.services"
           :key="index"
-          :href="item.url || undefined"
-          :target="
-            item.url && /^https?:\/\//i.test(item.url) ? '_blank' : undefined
-          "
-          :rel="
-            item.url && /^https?:\/\//i.test(item.url)
-              ? 'noopener noreferrer'
-              : undefined
-          "
           class="grid-item"
         >
           <div class="item-content">
             <img :src="mediaUrl(item.image)" :alt="item.image?.alt || ''" />
             <h3>{{ item.title }}</h3>
             <p>{{ item.description }}</p>
+            <NuxtLink
+              v-if="item.url"
+              :to="safeHref(item.url)"
+              :target="isExternalUrl(item.url) ? '_blank' : undefined"
+              :rel="isExternalUrl(item.url) ? 'noopener noreferrer' : undefined"
+              class="service-cta"
+            >
+              <span>{{ getCtaLabel(item) }}</span>
+              <span class="cta-arrow" aria-hidden="true">→</span>
+            </NuxtLink>
           </div>
-        </component>
+        </div>
       </div>
     </div>
   </section>
@@ -63,9 +83,7 @@ section {
       gap: 1.5rem;
       margin-top: 2rem;
       .grid-item {
-        display: block;
-        text-decoration: none;
-        color: inherit;
+        display: flex;
         width: 100%;
         background-color: #fff;
         padding: 1rem 0px;
@@ -77,6 +95,28 @@ section {
           flex-direction: column;
           justify-content: flex-start;
           gap: 0.5rem;
+          .service-cta {
+            margin-top: auto;
+            padding-top: 0.35rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            width: fit-content;
+            font-family: "Satoshi";
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #0471a6;
+            text-decoration: none;
+            .cta-arrow {
+              transition: transform 0.15s ease;
+            }
+            &:hover {
+              text-decoration: underline;
+              .cta-arrow {
+                transform: translateX(2px);
+              }
+            }
+          }
           img {
             width: 1.5rem;
             height: 1.5rem;
